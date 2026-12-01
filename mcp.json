@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "sql-eye": {
+      "type": "stdio",
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "${PLUGIN_ROOT}/server/SqlEye.Server.csproj",
+        "--configuration",
+        "Release",
+        "--no-launch-profile",
+        "--verbosity",
+        "quiet"
+      ],
+      "cwd": "${PLUGIN_ROOT}"
+    }
+  }
+}

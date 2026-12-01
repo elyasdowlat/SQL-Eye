@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sql-eye",
+  "version": "0.1.0",
+  "description": "A local, read-only SQL Server MCP server and skill for bounded schema and data inspection.",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "SQL Eye",
+        "shortDescription": "Inspect SQL Server safely with bounded read tools",
+        "defaultPrompt": "Use SQL Eye to inspect the relevant SQL Server schema and a small sample of rows for this task."
+      }
+    }
+  }
+}

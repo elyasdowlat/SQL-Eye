@@ -1,0 +1,51 @@
+name: Publish self-contained releases
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build platform-specific plugins
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          for rid in win-x64 win-arm64 linux-x64 linux-arm64 osx-x64 osx-arm64; do
+            publish_dir="$RUNNER_TEMP/sql-eye-publish/$rid"
+            dotnet restore server/SqlEye.Server.csproj \
+              --runtime "$rid" \
+              --configfile NuGet.Config \
+              -p:SelfContained=true
+            dotnet publish server/SqlEye.Server.csproj \
+              --configuration Release \
+              --runtime "$rid" \
+              --self-contained true \
+              --no-restore \
+              --output "$publish_dir" \
+              -p:PublishSingleFile=true \
+              -p:IncludeNativeLibrariesForSelfExtract=true
+            python3 scripts/package_release.py \
+              --rid "$rid" \
+              --publish-dir "$publish_dir" \
+              --output-dir dist \
+              --version "$version"
+          done
+          sha256sum dist/*.zip > dist/SHA256SUMS
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.zip
+            dist/SHA256SUMS
+          generate_release_notes: true

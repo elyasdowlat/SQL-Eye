@@ -1,0 +1,43 @@
+name: Build
+
+on:
+  push:
+    paths:
+      - 'server/**'
+      - 'skills/**'
+      - 'plugin.json'
+      - 'mcp.json'
+      - 'global.json'
+      - 'NuGet.Config'
+      - 'scripts/**'
+      - '.github/workflows/build.yml'
+      - '.github/workflows/release.yml'
+  pull_request:
+    paths:
+      - 'server/**'
+      - 'skills/**'
+      - 'plugin.json'
+      - 'mcp.json'
+      - 'global.json'
+      - 'NuGet.Config'
+      - 'scripts/**'
+      - '.github/workflows/build.yml'
+      - '.github/workflows/release.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore
+        run: dotnet restore server/SqlEye.Server.csproj --configfile NuGet.Config
+      - name: Build
+        run: dotnet build server/SqlEye.Server.csproj --configuration Release --no-restore
+      - name: Validate release packager
+        run: python -c "import ast, pathlib; ast.parse(pathlib.Path('scripts/package_release.py').read_text(encoding='utf-8'))"
