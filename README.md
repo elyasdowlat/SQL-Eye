@@ -70,10 +70,6 @@ working directory: <absolute-path-to-SQL-Eye>
 
 Ensure the MCP process inherits `SQL_EYE_CONNECTION_STRING` from its local environment. Never write the secret into `mcp.json`.
 
-## Publish on GitHub
-
-Create a new repository named `SQL-Eye`, copy the contents of this folder into its root, review the staged files for secrets and real data, then push. The repository includes an MIT license, security and contribution guidance, a build workflow, and a release workflow. To publish prebuilt archives, push a tag such as `v0.1.0`; GitHub Actions will attach six platform-specific ZIPs to the release.
-
 ## OpenAI Plugin Directory
 
 This package uses a local stdio MCP server and requires desktop execution. OpenAI currently limits public submission of local MCP plugins to approved partners; see the [desktop-only plugin submission requirements](https://developers.openai.com/plugins/deploy/desktop-only). GitHub distribution and manual local installation do not depend on that approval. A public directory listing also does not provide users with database access: each user must configure their own local SQL identity and connection.
